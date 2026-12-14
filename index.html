@@ -805,8 +805,9 @@ async function send(){
         sentOk(box, f, `✓ Bestandscheck übertragen. Vielen Dank!`);
         btn.disabled = false; if(S) unlock(); return;
       } catch(err){
-        box.innerHTML = `<div class="msg bad">Die direkte Übertragung hat nicht geklappt (${esc(err.message || "Fehler")}). Bitte über das Teilen-Menü senden: luckycloud → Ordner „Bestandscheck Eingang“.</div>
-          <div class="row" style="margin-top:10px"><button class="primary" type="button" id="btnShare">Über Teilen-Menü senden</button></div>`;
+        // nicht verlieren: in den Postausgang, wird beim nächsten Öffnen der App automatisch erneut gesendet
+        const o = outbox.get(); if(!o.some(x => x.name === f.name)) o.push({name:f.name, text:f.text}); outbox.set(o);
+        sentOk(box, f, `Die Übertragung an luckycloud klappt gerade nicht (${esc(err.message || "Fehler")}). Der Check ist auf dem iPad gespeichert und wird automatisch gesendet, sobald es wieder geht – einfach die App später noch einmal öffnen.`);
         btn.disabled = false; if(S) unlock(); return;
       }
     }
