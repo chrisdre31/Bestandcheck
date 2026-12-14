@@ -63,12 +63,12 @@ C=[
   ("Stifneck","1",["Stifneck"]),
  ]),
  ("Geräte und deren Zubehör",False,[
-  ("Krankentrage","",{"dev":[("sn","S-Nr. Unterteil","text",["Krankentrage-Unterteil"],"sn"),("date","TÜV Unterteil bis","month",["Krankentrage-Unterteil"],"mhd"),("sn","S-Nr. Oberteil","text",["Krankentrage-Oberteil"],"sn"),("date","TÜV Oberteil bis","month",["Krankentrage-Oberteil"],"mhd")]}),
+  ("Krankentrage","",{"dev":[("sn","S-Nr. Unterteil","text",["Krankentrage-Unterteil"],"sn",False,True),("date","TÜV Unterteil bis","month",["Krankentrage-Unterteil"],"mhd",False,True),("sn","S-Nr. Oberteil","text",["Krankentrage-Oberteil"],"sn",False,True),("date","TÜV Oberteil bis","month",["Krankentrage-Oberteil"],"mhd",False,True)]}),
   ("Ambulanzdecke","1",["Ambulanzdecke"]),
   ("Tragetuch","1",["Tragetuch"]),
   ("Rollboard","1",["Rollboard"]),
-  ("Krankentragestuhl","",{"dev":[("sn","S-Nr.","text",["Krankentragestuhl"],"sn"),("date","TÜV bis","month",["Krankentragestuhl"],"mhd")]}),
-  ("Defibrillator","",{"dev":[("sn","S-Nr.","text",["Defibrillator"],"sn"),("date","TÜV/STK bis","month",["Defibrillator"],"mhd"),("date","Ablaufdatum Akku","month",["Defibrillator Akku"],"mhd",True),("date","Ablaufdatum Pads","month",["Defibrillator Pads"],"mhd",True)]}),
+  ("Krankentragestuhl","",{"dev":[("sn","S-Nr.","text",["Krankentragestuhl"],"sn",False,True),("date","TÜV bis","month",["Krankentragestuhl"],"mhd",False,True)]}),
+  ("Defibrillator","",{"dev":[("sn","S-Nr.","text",["Defibrillator"],"sn",False,True),("date","TÜV/STK bis","month",["Defibrillator"],"mhd",False,True),("date","Ablaufdatum Akku","month",["Defibrillator Akku"],"mhd",True),("date","Ablaufdatum Pads","month",["Defibrillator Pads"],"mhd",True)]}),
   ("Einmalrasierer","2",["Einmalrasierer"]),
   ("Feuerlöscher","",{"dev":[("date","TÜV bis","month",["Feuerlöscher"],"mhd"),("sn","S-Nr.","text",["Feuerlöscher"],"sn")]}),
   ("Absaugpumpe ACCUVAC Rescue","",{"dev":[("check","Funktionstest","check",["Absaugpumpe"],None)]}),
@@ -87,7 +87,7 @@ C=[
   ("Handbesen","1",["Handbesen"]),("Ersatzbatterien AA/AAA","je 4",[]),
  ]),
  ("Fahrzeugmappe",False,[
-  ("Fahrzeugschein (TÜV)","1",{"dev":[("date","TÜV des Fahrzeugs bis (Plakette)","month",["Fahrzeugschein (TÜV)","Fahrzeugschein"],"mhd",True)]}),   # TÜV des KTW selbst – immer Pflicht
+  ("Fahrzeugschein (TÜV)","1",{"dev":[("date","TÜV des Fahrzeugs bis","month",["Fahrzeugschein (TÜV)","Fahrzeugschein"],"mhd",False,True)]}),   # TÜV des KTW selbst – nur abhaken (Wert aus der Excel)
   ("Tankkarte","1",["Tankkarte"]),
   ("Verletztenanhängekarten","1",[]),("Auszug Genehmigungsurkunde","1",["Auszug Genehmigungsurkunde"]),
   ("Desinfektionsbuch","1",["Desinfektionsbuch"]),("Transportscheine","20",["Transportscheine"]),
@@ -104,7 +104,7 @@ for title,abl,items in C:
         label,soll,spec=it[0],it[1],it[2]
         ablauf = abl or (len(it)>3 and it[3])
         if isinstance(spec,dict):
-            out.append({"t":label,"s":soll,"dev":[dict({"k":f[0],"l":f[1],"ty":f[2],"xl":f[3],"col":f[4]},**({"p":True} if len(f)>5 and f[5] else {})) for f in spec["dev"]]})   # p = immer Pflicht (Defi-Akku/-Pads)
+            out.append({"t":label,"s":soll,"dev":[dict({"k":f[0],"l":f[1],"ty":f[2],"xl":f[3],"col":f[4]},**({"p":True} if len(f)>5 and f[5] else {}),**({"ro":True} if len(f)>6 and f[6] else {})) for f in spec["dev"]]})   # p = immer Pflicht (Defi-Akku/-Pads), ro = nur anzeigen (Wert aus der Excel, nur abhaken)
             for f in spec["dev"]:
                 for n in (f[3] or []): used_names.add(norm(n))
         else:

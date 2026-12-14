@@ -105,6 +105,7 @@ input,textarea{font:inherit;color:var(--ink)}
 .fld label{font-size:13px;color:var(--muted)}
 .fld input{display:block;width:100%;min-width:0;max-width:100%;height:48px;-webkit-appearance:none;appearance:none;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;line-height:46px}
 .fld input.req:placeholder-shown{border-color:var(--warn)}
+.fld.ro .rov{display:flex;align-items:center;height:48px;padding:0 10px;border:1px dashed var(--line);border-radius:8px;background:transparent;font-size:16px;color:var(--ink,inherit)}
 .ft{display:flex;gap:8px}
 .ft button{flex:1;min-width:0;height:48px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);font-size:15px}
 .ft button[aria-pressed="true"].y{background:var(--ok);color:#fff;border-color:var(--ok)}
@@ -262,7 +263,7 @@ function buildItems(){
       if(it.dev){
         out.push({key, sec:si, type:"dev", t:it.t, s:it.s, fields: it.dev.map((f, fi) => {
           const x = veh.vals[`${si}.${ii}.${fi}`];
-          return {fi, k:f.k, l:f.l, ty:f.ty, p:!!f.p, col:f.col, row:x ? x.r : null, xn:x ? x.n : "", list: x ? x.v : ""};
+          return {fi, k:f.k, l:f.l, ty:f.ty, p:!!f.p, ro:!!f.ro, col:f.col, row:x ? x.r : null, xn:x ? x.n : "", list: x ? x.v : ""};
         })});
       } else {
         const x = veh.vals[key];
@@ -280,7 +281,10 @@ const norm = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
 const snNorm = s => String(s || "").toUpperCase().replace(/[\s\-_./]/g, "").replace(/^0+(?=\d)/, "");   // führende Nullen zählen nicht
 // Pflichtfelder: Datum/S-Nr. muss eingetragen werden, wenn das Bestandsverzeichnis dafür einen Wert führt; Defi-Akku und -Pads immer (p)
 const listText = v => (v && v !== "-") ? String(v).trim() : "";
-const needF = f => f.p || (f.ty === "month" && !!toMonth(f.list)) || (f.ty === "text" && !!listText(f.list)) || f.ty === "number" || f.ty === "check";
+const needF = f => !f.ro && (f.p || (f.ty === "month" && !!toMonth(f.list)) || (f.ty === "text" && !!listText(f.list)) || f.ty === "number" || f.ty === "check");
+// Felder, die nur angezeigt werden (Defi, Krankentrage, Tragestuhl, Fahrzeug-TÜV): Wert kommt immer aus der Excel
+const roVal = f => f.ty === "month" ? toMonth(f.list) : listText(f.list);
+const fVal = (f, a) => f.ro ? roVal(f) : a.f[f.fi];
 let ITEMS = [];
 
 function newDraft(){
@@ -398,6 +402,11 @@ function devRow(it){
         <button type="button" class="y" data-k="${it.key}" data-f="${f.fi}" data-fv="ok" aria-pressed="${v==="ok"}">✓ in Ordnung</button>
         <button type="button" class="n" data-k="${it.key}" data-f="${f.fi}" data-fv="nicht ok" aria-pressed="${v==="nicht ok"}">✗ nicht ok</button></div></div>`;
     }
+    if(f.ro){
+      const rv = roVal(f);
+      const shown = rv ? (f.ty === "month" ? fmtMonth(rv) : rv) : "nicht hinterlegt";
+      return `<div class="fld ro"><label>${esc(f.l)}</label><div class="rov num">${esc(shown)}</div>${f.ty === "month" ? `<span class="chips">${chipsFor(rv)}</span>` : ""}</div>`;
+    }
     const emp = needF(f) && !String(v ?? "").trim() ? "empty" : "";
     const type = f.ty === "number" ? `type="number" inputmode="decimal" min="0" max="300" class="req"` : f.ty === "month" ? `type="month" class="${emp}"` : `type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" class="${emp}"`;
     const chips = f.ty === "month" ? `<span class="chips" id="c-${it.key}-${f.fi}">${chipsFor(v)}</span>` : f.ty === "number" ? `<span class="chips" id="c-${it.key}-${f.fi}">${lowO2(v) ? `<span class="chip exp">unter ${O2_MIN_BAR} bar – Ersatzflasche mitnehmen</span>` : ""}</span>` : "";
@@ -448,7 +457,7 @@ function renderCheck(){
       <div class="wide" style="display:flex;justify-content:flex-end"><button class="primary" type="button" id="btnSum2">Prüfen &amp; absenden</button></div>
     </div>
   </section>
-  <p class="foot">Checkliste Stand ${STAND}. Ablaufdaten, TÜV-Termine und Seriennummern bitte direkt am Produkt ablesen und eintragen (bei mehreren Stück das früheste Datum). ✓ heißt: vorhanden und haltbar.</p>`;
+  <p class="foot">Checkliste Stand ${STAND}. Ablaufdaten, TÜV-Termine und Seriennummern bitte direkt am Produkt ablesen und eintragen (bei mehreren Stück das früheste Datum). Defibrillator, Krankentrage, Tragestuhl und Fahrzeug-TÜV nur abhaken – diese Werte kommen aus dem Bestandsverzeichnis. ✓ heißt: vorhanden und haltbar.</p>`;
   $("#vCheck").innerHTML = h;
   initSig();
   updateProgress();
@@ -569,7 +578,7 @@ function collect(){
     }
     if(it.type === "dev"){
       it.fields.forEach(f => {
-        const v = a.f[f.fi];
+        const v = fVal(f, a);
         if(f.ty === "month"){
           if(a.st === "ok" && v && toMonth(f.list) !== v) changed.push({it, label:`${it.t} – ${f.l}`, to:fmtMonth(v)});
           const ds = dateState(v);
@@ -644,7 +653,7 @@ function csv(){
     } else {
       rows.push([...base, secName(it), it.t, it.s, st, "", "", "", "", a.note, "", "", ""]);
       it.fields.forEach(f => {
-        const v = a.f[f.fi];
+        const v = fVal(f, a);
         const lv = f.ty === "month" ? toMonth(f.list) : f.ty === "text" ? ((f.list && f.list !== "-") ? f.list : "") : "";
         const chg = (f.ty === "month" && v && lv !== v) || (f.ty === "text" && String(v || "").trim() && snNorm(lv) !== snNorm(v)) ? "ja" : "";
         const meld = f.ty === "number" && lowO2(v) ? `MELDUNG: unter ${O2_MIN_BAR} bar – Ersatzflasche mitnehmen` : (f.ty === "check" && v === "nicht ok" ? "MELDUNG: Funktionstest nicht ok" : "");
