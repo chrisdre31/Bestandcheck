@@ -69,7 +69,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 boot_old = t[t.index("/* ---------- boot ---------- */"):t.index("</script>", t.index("/* ---------- boot ---------- */"))]
 site = t.replace(boot_old, pin_js).replace("__DATA__", data)
 site = site.replace('<meta name="apple-mobile-web-app-title" content="Fahrzeugpflege">', '<meta name="apple-mobile-web-app-title" content="Fahrzeugpflege">\n' + head_extra, 1)
-site = site.replace("<style>", '<script>window.KTN_UPLOAD_TOKEN = "491dbb552b424a77a62b";</script>\n' + pin_css + "\n<style>", 1)
+site = site.replace("<style>", '<script>window.KTN_UPLOAD_TOKEN = "491dbb552b424a77a62b"; window.KTN_RELAY = {url: "https://mac-mini.tailed535d.ts.net", key: "Cq7EaJVaqsL1Aq4UnfECKfcPtAWIi7PR"};</script>\n' + pin_css + "\n<style>", 1)
 site = site.replace('<div class="wrap">', pin_html + '\n<div class="wrap">', 1)
 reset = "<style>*,*::before,*::after{box-sizing:border-box}html{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>"
 cut = site.index('<div id="pinGate"')

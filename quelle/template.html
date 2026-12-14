@@ -677,7 +677,26 @@ const outbox = {
   get(){ try { return JSON.parse(ls.get(LS_OUTBOX) || "[]"); } catch(e){ return []; } },
   set(a){ ls.set(LS_OUTBOX, JSON.stringify(a)); }
 };
+// Ersatzweg: Annahmestelle auf dem Mac mini (über Tailscale Funnel) legt die Datei per luckycloud-Schnittstelle in denselben Eingang
+const RELAY = window.KTN_RELAY || null;
+async function uploadRelay(name, text){
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
+  try {
+    const r = await fetch(`${RELAY.url}/ktn/upload?k=${encodeURIComponent(RELAY.key)}&name=${encodeURIComponent(name)}`,
+      {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:text, cache:"no-store", signal:ctl.signal});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.ok) throw new Error("Mac " + r.status + (j.fehler ? " " + j.fehler : ""));
+  } finally { clearTimeout(tm); }
+}
 async function uploadDirect(name, text){
+  try { await uploadLucky(name, text); }
+  catch(e1){
+    if(!RELAY) throw e1;
+    try { await uploadRelay(name, text); }
+    catch(e2){ throw new Error(`${e1.message || "luckycloud"} / ${e2.message || "Mac"}`); }
+  }
+}
+async function uploadLucky(name, text){
   const r = await fetch(`${UPLOAD_HOST}/api/v2.1/upload-links/${UPLOAD_TOKEN}/upload/`, {cache:"no-store"});
   if(!r.ok) throw new Error("Upload-Link " + r.status);
   const j = await r.json();
