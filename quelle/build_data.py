@@ -71,7 +71,7 @@ C=[
   ("Defibrillator","",{"dev":[("sn","S-Nr.","text",["Defibrillator"],"sn",False,True),("date","TÜV/STK bis","month",["Defibrillator"],"mhd",False,True),("date","Ablaufdatum Akku","month",["Defibrillator Akku"],"mhd",True),("date","Ablaufdatum Pads","month",["Defibrillator Pads"],"mhd",True)]}),
   ("Einmalrasierer","2",["Einmalrasierer"]),
   ("Feuerlöscher","",{"dev":[("date","TÜV bis","month",["Feuerlöscher"],"mhd"),("sn","S-Nr.","text",["Feuerlöscher"],"sn")]}),
-  ("Absaugpumpe ACCUVAC Rescue","",{"dev":[("check","Funktionstest","check",["Absaugpumpe"],None)]}),
+  ("Absaugpumpe ACCUVAC Rescue","",{"dev":[("sn","S-Nr.","text",["Absaugpumpe"],"sn",False,True),("date","Ablaufdatum","month",["Absaugpumpe"],"mhd",False,True),("check","Funktionstest","check",["Absaugpumpe"],None)]}),   # S-Nr./Ablauf nur anzeigen (pflegt die Geschäftsführung)
   ("Absaugkatheter Schwarz (Ø 3,33 mm)","1",["Absaugkatheter Schwarz (3,33mm)"],True),
   ("Absaugkatheter Weiß (Ø 4 mm)","1",["AbsaugkatheterWeiß (4mm)","Absaugkatheter Weiß (4mm)"],True),
   ("Absaugkatheter Grün (Ø 4,67 mm)","1",["Absaugkatheter Grün (4,67mm)"],True),

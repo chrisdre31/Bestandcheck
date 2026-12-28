@@ -282,7 +282,7 @@ const snNorm = s => String(s || "").toUpperCase().replace(/[\s\-_./]/g, "").repl
 // Pflichtfelder: Datum/S-Nr. muss eingetragen werden, wenn das Bestandsverzeichnis dafür einen Wert führt; Defi-Akku und -Pads immer (p)
 const listText = v => (v && v !== "-") ? String(v).trim() : "";
 const needF = f => !f.ro && (f.p || (f.ty === "month" && !!toMonth(f.list)) || (f.ty === "text" && !!listText(f.list)) || f.ty === "number" || f.ty === "check");
-// Felder, die nur angezeigt werden (Defi, Krankentrage, Tragestuhl, Fahrzeug-TÜV): Wert kommt immer aus der Excel
+// Felder, die nur angezeigt werden (Defi, Krankentrage, Tragestuhl, Absaugpumpe, Fahrzeug-TÜV): Wert kommt immer aus der Excel
 const roVal = f => f.ty === "month" ? toMonth(f.list) : listText(f.list);
 const fVal = (f, a) => f.ro ? roVal(f) : a.f[f.fi];
 let ITEMS = [];
@@ -457,7 +457,7 @@ function renderCheck(){
       <div class="wide" style="display:flex;justify-content:flex-end"><button class="primary" type="button" id="btnSum2">Prüfen &amp; absenden</button></div>
     </div>
   </section>
-  <p class="foot">Checkliste Stand ${STAND}. Ablaufdaten, TÜV-Termine und Seriennummern bitte direkt am Produkt ablesen und eintragen (bei mehreren Stück das früheste Datum). Defibrillator, Krankentrage, Tragestuhl und Fahrzeug-TÜV nur abhaken – diese Werte kommen aus dem Bestandsverzeichnis. ✓ heißt: vorhanden und haltbar.</p>`;
+  <p class="foot">Checkliste Stand ${STAND}. Ablaufdaten, TÜV-Termine und Seriennummern bitte direkt am Produkt ablesen und eintragen (bei mehreren Stück das früheste Datum). Defibrillator, Krankentrage, Tragestuhl, Absaugpumpe und Fahrzeug-TÜV nur abhaken – diese Werte kommen aus dem Bestandsverzeichnis. ✓ heißt: vorhanden und haltbar.</p>`;
   $("#vCheck").innerHTML = h;
   initSig();
   updateProgress();
